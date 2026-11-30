@@ -110,7 +110,7 @@
         x = (w - ew) / 2; y = 81;
       } else if (id === 'pdf') {
         const left = w <= 1050 ? 95 : Math.min(w * .115, 220);
-        const right = w - document.querySelector('.widgets').offsetLeft + (w <= 1050 ? 10 : 22);
+        const right = w <= 1050 ? 10 : 40;
         x = left + (w - left - right - ew) * .52;
         y = (h - eh) * .40;
       } else {
@@ -271,7 +271,8 @@
   };
   window.addEventListener('resize', () => windows.forEach((_, id) => place(id)));
   function drawTasks() {
-    const list = byId('todo-list'); list.replaceChildren();
+    const list = byId('todo-list'); if (!list) return;
+    list.replaceChildren();
     let done = 0;
     for (const [id, task] of Object.entries(tasks)) {
       const completed = Boolean(state.tasks[id]);
@@ -444,7 +445,6 @@
   byId('volume').oninput = () => {
     state.volume = Number(byId('volume').value); audio.volume = state.volume / 100; save();
   };
-  byId('expand-radio').onclick = () => openSite('music');
   chooseTrack(trackIndex, false);
 
   const intro = byId('intro');
@@ -465,7 +465,6 @@
     if (intro.hidden) return;
     introTimers.forEach(clearTimeout); introTimers = [];
     intro.hidden = true; intro.className = ''; setDesktopInert(false);
-    openWindow('pdf');
   }
   function startIntro() {
     closeMenu(); intro.hidden = false; setDesktopInert(true);
