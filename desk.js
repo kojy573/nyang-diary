@@ -15,14 +15,14 @@
   let restoredApps = [];
   let unread = true;
   let toastTimer;
-  const storageKey = 'nyang-gbz-desk-v1';
-  const initialState = () => ({ book: 'daily', sheets: {}, tasks: {}, drops: 0, track: 0, volume: 40 });
+  const storageKey = 'nyang-gbz-desk-v2';
+  const initialState = () => ({ book: 'alice', sheets: {}, tasks: {}, drops: 0, track: 0, volume: 40 });
   let state = initialState();
   try {
     const loaded = JSON.parse(localStorage.getItem(storageKey));
     if (loaded && typeof loaded === 'object') state = { ...state, ...loaded };
   } catch {}
-  if (!Object.hasOwn(BOOKS, state.book)) state.book = 'daily';
+  if (!Object.hasOwn(BOOKS, state.book)) state.book = 'alice';
   for (const key of ['sheets', 'tasks']) if (!state[key] || typeof state[key] !== 'object') state[key] = {};
   function save() {
     try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
@@ -258,17 +258,6 @@
   document.addEventListener('pointerdown', event => {
     if (!event.target.closest('#start-menu,#start')) closeMenu();
   });
-  byId('show-desk').onclick = () => {
-    const visible = recency.filter(id => !windows.get(id).el.hidden);
-    if (visible.length) {
-      restoredApps = visible;
-      for (const id of visible) windows.get(id).el.hidden = true;
-      focusWindow(null);
-    } else if (restoredApps.length) {
-      const group = [...restoredApps]; restoredApps = [];
-      group.forEach(openWindow);
-    }
-  };
   window.addEventListener('resize', () => windows.forEach((_, id) => place(id)));
   function drawTasks() {
     const list = byId('todo-list'); if (!list) return;
@@ -316,7 +305,6 @@
     selector.value = state.book;
     byId('book-title').textContent = book.title;
     byId('book-source').textContent = book.author + ' · ' + book.detail;
-    byId('book-source').href = book.url;
     byId('line-number').textContent = 'LINE ' + String(Math.min(3, s.count + 1)).padStart(2, '0') + ' / 03';
     if (typing.value !== value) typing.value = value;
     typing.disabled = done;
@@ -447,39 +435,6 @@
   };
   chooseTrack(trackIndex, false);
 
-  const intro = byId('intro');
-  const bootFiles = ['diary.pdf', 'friends.db', 'seoyoung.png', 'nahyun.png', 'mijin.png', 'minji.png', 'melon.png', 'watermelon.png', 'mixtape-1.wav', 'mixtape-2.wav', 'mixtape-3.wav', 'cat.exe'];
-  const bootCells = byId('boot-cells');
-  bootCells.replaceChildren(...bootFiles.map(() => document.createElement('i')));
-  let introTimers = [];
-  function setDesktopInert(value) {
-    for (const selector of ['.system-bar', '#desktop', '.taskbar']) document.querySelector(selector).inert = value;
-  }
-  function later(ms, fn) { introTimers.push(setTimeout(fn, ms)); }
-  function bootProgress(count) {
-    [...bootCells.children].forEach((cell, i) => cell.classList.toggle('on', i < count));
-    byId('boot-file').textContent = bootFiles[Math.min(count, bootFiles.length - 1)];
-    byId('boot-count').textContent = count + ' of ' + bootFiles.length + ' files';
-  }
-  function finishIntro() {
-    if (intro.hidden) return;
-    introTimers.forEach(clearTimeout); introTimers = [];
-    intro.hidden = true; intro.className = ''; setDesktopInert(false);
-  }
-  function startIntro() {
-    closeMenu(); intro.hidden = false; setDesktopInert(true);
-    introTimers.forEach(clearTimeout); introTimers = [];
-    intro.className = ''; bootProgress(0);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      intro.className = 's-welcome'; later(1500, finishIntro); return;
-    }
-    later(250, () => { intro.className = 's-copy'; });
-    bootFiles.forEach((_, i) => later(550 + i * 190 + (i === 7 ? 260 : 0), () => bootProgress(i + 1)));
-    later(3300, () => { intro.className = 's-welcome'; });
-    later(7600, finishIntro);
-  }
-  byId('skip').onclick = finishIntro;
-  byId('replay').onclick = startIntro;
   byId('reset-round').onclick = () => { closeMenu(); byId('reset-dialog').showModal(); };
   byId('cancel-reset').onclick = () => byId('reset-dialog').close();
   byId('confirm-reset').onclick = () => {
@@ -488,7 +443,7 @@
     location.reload();
   };
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { if (!intro.hidden) finishIntro(); else closeMenu(); }
+    if (event.key === 'Escape') closeMenu();
   });
   function clock() {
     const now = new Date();
@@ -498,5 +453,4 @@
     byId('sys-time').textContent = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).format(now);
   }
   buildWindows(); drawTasks(); drawTyping(); clock(); setInterval(clock, 10000);
-  startIntro();
 })();
